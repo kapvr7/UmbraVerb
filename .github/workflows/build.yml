@@ -1,0 +1,20 @@
+name: Instalator
+on: [push, workflow_dispatch]
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+      - run: cmake --build build --config Release --parallel
+      - run: |
+          A=build/UmbraVerb_artefacts/Release
+          mkdir -p root/VST3 root/Components
+          cp -R "$A/VST3/Umbra Verb.vst3" root/VST3/
+          cp -R "$A/AU/Umbra Verb.component" root/Components/
+          pkgbuild --root root --identifier com.umbra.verb --version 1.0.0 --install-location /Library/Audio/Plug-Ins UmbraVerb.pkg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UmbraVerb-Mac
+          path: UmbraVerb.pkg
+          if-no-files-found: error
